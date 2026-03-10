@@ -2,19 +2,21 @@
  * Shared Playwright browser helper.
  * Uses the pre-installed Chromium binary.
  */
+import os from "os";
 import { chromium, Browser, BrowserContext, Page } from "playwright";
-
-const CHROMIUM_PATH =
-  process.env.CHROMIUM_PATH ||
-  "/root/.cache/ms-playwright/chromium-1194/chrome-linux/chrome";
 
 let _browser: Browser | null = null;
 
 export async function getBrowser(): Promise<Browser> {
   if (!_browser) {
+    const chromiumPath =
+      process.env.CHROMIUM_PATH ||
+      (os.platform() === "linux"
+        ? "/root/.cache/ms-playwright/chromium-1194/chrome-linux/chrome"
+        : undefined);
     _browser = await chromium.launch({
       headless: true,
-      executablePath: CHROMIUM_PATH,
+      ...(chromiumPath ? { executablePath: chromiumPath } : { channel: "chrome" }),
       args: [
         "--no-sandbox",
         "--disable-setuid-sandbox",
