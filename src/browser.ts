@@ -9,21 +9,26 @@ let _browser: Browser | null = null;
 
 export async function getBrowser(): Promise<Browser> {
   if (!_browser) {
+    const isLinux = os.platform() === "linux";
     const chromiumPath =
       process.env.CHROMIUM_PATH ||
-      (os.platform() === "linux"
+      (isLinux
         ? "/root/.cache/ms-playwright/chromium-1194/chrome-linux/chrome"
         : undefined);
     _browser = await chromium.launch({
       headless: true,
       ...(chromiumPath ? { executablePath: chromiumPath } : { channel: "chrome" }),
       args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
         "--no-first-run",
-        "--no-zygote",
+        ...(isLinux
+          ? [
+              "--no-sandbox",
+              "--disable-setuid-sandbox",
+              "--disable-dev-shm-usage",
+              "--disable-gpu",
+              "--no-zygote",
+            ]
+          : []),
       ],
     });
   }
